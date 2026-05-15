@@ -3,151 +3,213 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal de Resíduos | Pedidos</title>
+    <title>Portal de Resíduos | Validação em Tempo Real</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        :root { --primary: #1a5d1a; --secondary: #f8f9fa; }
-        body { background: #eef2f3; }
-        .card { border-radius: 12px; border: none; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
-        .nav-pills .nav-link.active { background-color: var(--primary); }
-        .btn-submit { background: var(--primary); color: white; padding: 12px; font-weight: 600; }
-        .total-display { font-size: 1.2rem; font-weight: bold; color: var(--primary); }
+        :root { --primary: #2e7d32; }
+        body { background: #f0f2f5; font-size: 0.95rem; }
+        .card { border-radius: 15px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .form-label { font-weight: 600; color: #444; }
+        .btn-submit { background: var(--primary); color: white; padding: 14px; font-weight: bold; transition: 0.3s; }
+        .btn-submit:hover { background: #1b5e20; color: white; transform: translateY(-2px); }
+        .total-box { background: #e8f5e9; padding: 15px; border-radius: 10px; border: 1px solid #c8e6c9; }
     </style>
 </head>
 <body>
 
 <div class="container py-5">
-    <div class="text-center mb-5">
-        <h2>Gestão de Recolhas Profissional</h2>
-    </div>
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <ul class="nav nav-pills mb-4 justify-content-center" id="pills-tab">
+                <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-form">Novo Pedido</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-hist" onclick="loadHistory()">Histórico de Pedidos</button></li>
+            </ul>
 
-    <ul class="nav nav-pills justify-content-center mb-4" id="pills-tab" role="tablist">
-        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-pedido">Fazer Pedido</button></li>
-        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-hist" onclick="loadHistory()">Histórico</button></li>
-    </ul>
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="tab-form">
+                    <div class="card p-4">
+                        <h4 class="mb-4 text-center">Registo de Pedido de Recolha</h4>
+                        <form id="orderForm">
+                            <div class="row g-3">
+                                <!-- HIERARQUIA 1: CLIENTE -->
+                                <div class="col-md-6">
+                                    <label class="form-label">Cliente</label>
+                                    <select id="selCliente" class="form-select" required onchange="filterLocais()">
+                                        <option value="">Selecione o Cliente...</option>
+                                    </select>
+                                </div>
 
-    <div class="tab-content">
-        <div class="tab-pane fade show active" id="tab-pedido">
-            <div class="card p-4">
-                <form id="mainForm">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label">Cliente</label>
-                            <select id="selCliente" class="form-select" required></select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Local do Cliente</label>
-                            <select id="selLocal" class="form-select" required></select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Código LER</label>
-                            <select id="selLer" class="form-select" required onchange="syncData()"></select>
-                        </div>
-                        <div class="col-md-5">
-                            <label class="form-label">Descrição</label>
-                            <input type="text" id="inDesc" class="form-control" readonly>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Cód. Perigo</label>
-                            <input type="text" id="inPerigo" class="form-control" readonly>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Quantidade (Ton)</label>
-                            <input type="number" step="0.01" id="inQtd" class="form-control" required oninput="calcTotal()">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Preço Unitário (€)</label>
-                            <input type="text" id="inPreco" class="form-control" readonly>
-                        </div>
-                        <div class="col-md-4 d-flex align-items-end">
-                            <div class="total-display">Total: <span id="displayTotal">0.00</span>€</div>
-                        </div>
+                                <!-- HIERARQUIA 2: LOCAL -->
+                                <div class="col-md-6">
+                                    <label class="form-label">Local do Cliente</label>
+                                    <select id="selLocal" class="form-select" required onchange="filterLers()" disabled>
+                                        <option value="">Selecione o Local...</option>
+                                    </select>
+                                </div>
 
-                        <div class="col-12 mt-4"><h6 class="border-bottom pb-2">Acondicionamento</h6></div>
-                        <div class="col-md-4">
-                            <label class="form-label">Tipo</label>
-                            <select id="selAcond" class="form-select" required></select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Qtd. Taras</label>
-                            <input type="number" id="inTaras" class="form-control" value="0">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Repor Vazios?</label>
-                            <select id="selRepor" class="form-select">
-                                <option value="Sim">Sim</option>
-                                <option value="Não">Não</option>
-                            </select>
-                        </div>
+                                <!-- HIERARQUIA 3: LER -->
+                                <div class="col-md-4">
+                                    <label class="form-label">Código LER</label>
+                                    <select id="selLer" class="form-select" required onchange="autoFillDetails()" disabled>
+                                        <option value="">Selecione o LER...</option>
+                                    </select>
+                                </div>
+
+                                <!-- CAMPOS AUTO-PREENCHIDOS -->
+                                <div class="col-md-5">
+                                    <label class="form-label">Descrição do Resíduo</label>
+                                    <input type="text" id="inDesc" class="form-control bg-light" readonly>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Cód. Perigo</label>
+                                    <input type="text" id="inPerigo" class="form-control bg-light" readonly>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label">Preço Unitário (€)</label>
+                                    <input type="text" id="inPreco" class="form-control bg-light" readonly>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Quantidade (Ton)</label>
+                                    <input type="number" step="0.01" id="inQtd" class="form-control border-primary" required oninput="updateTotal()">
+                                </div>
+                                <div class="col-md-4 d-flex align-items-end">
+                                    <div class="total-box w-100 text-center">
+                                        <span class="text-muted small">TOTAL ESTIMADO:</span><br>
+                                        <span class="h5 mb-0" id="txtTotal">0.00</span>€
+                                    </div>
+                                </div>
+
+                                <div class="col-12 mt-4"><h6 class="border-bottom pb-2 text-success">Acondicionamento e Taras</h6></div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Tipo de Acondicionamento</label>
+                                    <select id="selAcond" class="form-select" required></select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Nº de Taras</label>
+                                    <input type="number" id="inTaras" class="form-control" value="0" min="0">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Reposição de Vazios?</label>
+                                    <select id="selRepor" class="form-select">
+                                        <option value="Sim">Sim</option>
+                                        <option value="Não">Não</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-submit w-100 mt-4">Confirmar Pedido de Recolha</button>
+                        </form>
                     </div>
-                    <button type="submit" class="btn btn-submit w-100 mt-4">Submeter Pedido de Recolha</button>
-                </form>
-            </div>
-        </div>
+                </div>
 
-        <div class="tab-pane fade" id="tab-hist">
-            <div class="card p-4 table-responsive">
-                <table class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th>Cliente</th>
-                            <th>LER</th>
-                            <th>Qtd</th>
-                            <th>Preço Unit</th>
-                            <th>Total (€)</th>
-                            <th>Estado</th>
-                            <th>Data Serviço</th>
-                        </tr>
-                    </thead>
-                    <tbody id="histBody"></tbody>
-                </table>
+                <div class="tab-pane fade" id="tab-hist">
+                    <div class="card p-4 table-responsive">
+                        <table class="table table-striped align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>LER / Local</th>
+                                    <th>Qtd</th>
+                                    <th>Total (€)</th>
+                                    <th>Estado</th>
+                                    <th>Data Serviço</th>
+                                </tr>
+                            </thead>
+                            <tbody id="histBody"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwbxBtzkwPaoodxFK22Vv2t8GE_aBvhhCWNvsGZt6kt9BMu3PB4R6bX610F8P2zpyaG1Q/exec';
-    let globalData = [];
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwXOdsBPAwkoOYHev3xf4ftCMhiOkiSj6BA5YD17BYC3lWc8xuUZtdGbRFM5NaxhjuZ5g/exec';
+    let db = []; // Base de dados local vinda do Sheets
 
     async function init() {
         const res = await fetch(`${SCRIPT_URL}?action=getFormData`);
         const result = await res.json();
-        globalData = result.data;
+        db = result.data;
 
-        // Povoar Clientes e Locais (Únicos)
-        fillSelect('selCliente', [...new Set(globalData.map(d => d.cliente))]);
-        fillSelect('selLocal', [...new Set(globalData.map(d => d.local))]);
-        fillSelect('selLer', globalData.map(d => d.ler));
-        fillSelect('selAcond', result.acond);
+        // Povoar apenas o primeiro nível (Clientes únicos)
+        const clientesUnicos = [...new Set(db.map(x => x.cliente))];
+        populateSelect('selCliente', clientesUnicos, "Selecione o Cliente...");
         
-        syncData();
+        // Povoar Acondicionamento (não depende dos outros)
+        populateSelect('selAcond', result.acond, "Tipo...");
     }
 
-    function fillSelect(id, list) {
+    function populateSelect(id, list, placeholder) {
         const el = document.getElementById(id);
-        el.innerHTML = list.map(i => `<option value="${i}">${i}</option>`).join('');
+        el.innerHTML = `<option value="">${placeholder}</option>` + 
+                      list.map(i => `<option value="${i}">${i}</option>`).join('');
     }
 
-    function syncData() {
-        const selectedLer = document.getElementById('selLer').value;
-        const item = globalData.find(d => d.ler === selectedLer);
-        if(item) {
-            document.getElementById('inDesc').value = item.desc;
-            document.getElementById('inPerigo').value = item.perigo;
-            document.getElementById('inPreco').value = item.preco;
-            calcTotal();
+    function filterLocais() {
+        const cliente = document.getElementById('selCliente').value;
+        const selLocal = document.getElementById('selLocal');
+        
+        resetLevels(['selLocal', 'selLer', 'inDesc', 'inPerigo', 'inPreco', 'inQtd']);
+
+        if (cliente) {
+            const locaisUnicos = [...new Set(db.filter(x => x.cliente === cliente).map(x => x.local))];
+            populateSelect('selLocal', locaisUnicos, "Selecione o Local...");
+            selLocal.disabled = false;
         }
     }
 
-    function calcTotal() {
+    function filterLers() {
+        const cliente = document.getElementById('selCliente').value;
+        const local = document.getElementById('selLocal').value;
+        const selLer = document.getElementById('selLer');
+        
+        resetLevels(['selLer', 'inDesc', 'inPerigo', 'inPreco', 'inQtd']);
+
+        if (local) {
+            const lersUnicos = [...new Set(db.filter(x => x.cliente === cliente && x.local === local).map(x => x.ler))];
+            populateSelect('selLer', lersUnicos, "Selecione o LER...");
+            selLer.disabled = false;
+        }
+    }
+
+    function autoFillDetails() {
+        const cliente = document.getElementById('selCliente').value;
+        const local = document.getElementById('selLocal').value;
+        const ler = document.getElementById('selLer').value;
+
+        const registro = db.find(x => x.cliente === cliente && x.local === local && x.ler === ler);
+        
+        if (registro) {
+            document.getElementById('inDesc').value = registro.desc;
+            document.getElementById('inPerigo').value = registro.perigo;
+            document.getElementById('inPreco').value = registro.preco;
+            updateTotal();
+        }
+    }
+
+    function resetLevels(ids) {
+        ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (el.tagName === 'SELECT') {
+                el.innerHTML = '<option value="">Selecione...</option>';
+                el.disabled = true;
+            } else {
+                el.value = "";
+            }
+        });
+        updateTotal();
+    }
+
+    function updateTotal() {
         const qtd = document.getElementById('inQtd').value || 0;
         const preco = document.getElementById('inPreco').value || 0;
         const total = (parseFloat(qtd) * parseFloat(preco)).toFixed(2);
-        document.getElementById('displayTotal').innerText = total;
+        document.getElementById('txtTotal').innerText = total;
     }
 
-    document.getElementById('mainForm').onsubmit = async (e) => {
+    document.getElementById('orderForm').onsubmit = async (e) => {
         e.preventDefault();
         const payload = {
             cliente: document.getElementById('selCliente').value,
@@ -164,9 +226,8 @@
 
         const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
         if(res.ok) {
-            alert('Pedido registado com sucesso!');
-            e.target.reset();
-            calcTotal();
+            alert('Pedido enviado com sucesso!');
+            location.reload(); // Recarrega para limpar tudo
         }
     };
 
@@ -176,13 +237,12 @@
         const body = document.getElementById('histBody');
         body.innerHTML = data.map(row => `
             <tr>
-                <td>${row[0]}</td>
-                <td>${row[2]}</td>
-                <td>${row[5]}</td>
-                <td>${row[6]}€</td>
-                <td class="fw-bold text-success">${row[7] ? parseFloat(row[7]).toFixed(2) : '0.00'}€</td>
+                <td><strong>${row[0]}</strong></td>
+                <td><small>${row[2]}<br><span class="text-muted">${row[1]}</span></small></td>
+                <td>${row[5]} T</td>
+                <td class="text-success fw-bold">${row[7] ? parseFloat(row[7]).toFixed(2) : '0.00'}€</td>
                 <td><span class="badge ${row[8] === 'Concluído' ? 'bg-success' : 'bg-warning'}">${row[8]}</span></td>
-                <td>${row[9] || 'Pendente'}</td>
+                <td>${row[9] || 'A planear'}</td>
             </tr>
         `).join('');
     }
