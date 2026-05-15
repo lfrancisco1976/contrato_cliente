@@ -3,105 +3,103 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recolha de Resíduos | Portal do Cliente</title>
+    <title>Portal de Resíduos | Pedidos</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        :root { --primary-color: #2c3e50; --accent-color: #27ae60; }
-        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        .navbar { background-color: var(--primary-color); }
-        .card { border: none; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        .btn-primary { background-color: var(--accent-color); border: none; }
-        .btn-primary:hover { background-color: #219150; }
-        .nav-tabs .nav-link.active { color: var(--accent-color); font-weight: bold; }
+        :root { --primary: #1a5d1a; --secondary: #f8f9fa; }
+        body { background: #eef2f3; }
+        .card { border-radius: 12px; border: none; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .nav-pills .nav-link.active { background-color: var(--primary); }
+        .btn-submit { background: var(--primary); color: white; padding: 12px; font-weight: 600; }
+        .total-display { font-size: 1.2rem; font-weight: bold; color: var(--primary); }
     </style>
 </head>
 <body>
 
-<nav class="navbar navbar-dark mb-4">
-    <div class="container">
-        <span class="navbar-brand mb-0 h1">Gestão de Resíduos Pró</span>
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2>Gestão de Recolhas Profissional</h2>
     </div>
-</nav>
 
-<div class="container">
-    <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
-        <li class="nav-item">
-            <button class="nav-link active" id="pedido-tab" data-bs-toggle="tab" data-bs-target="#pedido-pane">Novo Pedido</button>
-        </li>
-        <li class="nav-item">
-            <button class="nav-link" id="historico-tab" data-bs-toggle="tab" data-bs-target="#historico-pane" onclick="loadHistory()">Histórico</button>
-        </li>
+    <ul class="nav nav-pills justify-content-center mb-4" id="pills-tab" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-pedido">Fazer Pedido</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-hist" onclick="loadHistory()">Histórico</button></li>
     </ul>
 
     <div class="tab-content">
-        <div class="tab-pane fade show active" id="pedido-pane">
+        <div class="tab-pane fade show active" id="tab-pedido">
             <div class="card p-4">
-                <form id="wasteForm">
+                <form id="mainForm">
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Cliente</label>
-                            <select id="cliente" class="form-select" required></select>
+                            <select id="selCliente" class="form-select" required></select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Local Cliente</label>
-                            <select id="local" class="form-select" required></select>
+                            <label class="form-label">Local do Cliente</label>
+                            <select id="selLocal" class="form-select" required></select>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Código LER</label>
-                            <select id="codLer" class="form-select" required></select>
+                            <select id="selLer" class="form-select" required onchange="syncData()"></select>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-5">
                             <label class="form-label">Descrição</label>
-                            <select id="descricao" class="form-select" disabled></select>
+                            <input type="text" id="inDesc" class="form-control" readonly>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Preço Unitário (€)</label>
-                            <select id="preco" class="form-select" disabled></select>
-                        </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <label class="form-label">Cód. Perigo</label>
-                            <input type="text" id="codPerigo" class="form-control" placeholder="Ex: HP14">
+                            <input type="text" id="inPerigo" class="form-control" readonly>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Quantidade (Ton)</label>
-                            <input type="number" step="0.01" id="quantidade" class="form-control" required>
+                            <input type="number" step="0.01" id="inQtd" class="form-control" required oninput="calcTotal()">
                         </div>
-                        <hr>
-                        <h5>Acondicionamento</h5>
+                        <div class="col-md-4">
+                            <label class="form-label">Preço Unitário (€)</label>
+                            <input type="text" id="inPreco" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <div class="total-display">Total: <span id="displayTotal">0.00</span>€</div>
+                        </div>
+
+                        <div class="col-12 mt-4"><h6 class="border-bottom pb-2">Acondicionamento</h6></div>
                         <div class="col-md-4">
                             <label class="form-label">Tipo</label>
-                            <select id="acond" class="form-select"></select>
+                            <select id="selAcond" class="form-select" required></select>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Qtd. Taras</label>
-                            <input type="number" id="qtdTaras" class="form-control">
+                            <input type="number" id="inTaras" class="form-control" value="0">
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Repor Vazios?</label>
-                            <select id="repor" class="form-select">
+                            <select id="selRepor" class="form-select">
                                 <option value="Sim">Sim</option>
                                 <option value="Não">Não</option>
                             </select>
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-primary mt-4 w-100">Submeter Pedido</button>
+                    <button type="submit" class="btn btn-submit w-100 mt-4">Submeter Pedido de Recolha</button>
                 </form>
             </div>
         </div>
 
-        <div class="tab-pane fade" id="historico-pane">
-            <div class="card p-4 overflow-auto">
+        <div class="tab-pane fade" id="tab-hist">
+            <div class="card p-4 table-responsive">
                 <table class="table table-hover">
-                    <thead class="table-light">
+                    <thead>
                         <tr>
-                            <th>Data Pedido</th>
+                            <th>Cliente</th>
                             <th>LER</th>
                             <th>Qtd</th>
+                            <th>Preço Unit</th>
+                            <th>Total (€)</th>
                             <th>Estado</th>
                             <th>Data Serviço</th>
                         </tr>
                     </thead>
-                    <tbody id="historyBody"></tbody>
+                    <tbody id="histBody"></tbody>
                 </table>
             </div>
         </div>
@@ -109,81 +107,87 @@
 </div>
 
 <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz_gYb2aHhfxqgzU5tWKiAR0I2KdEkW2oYiCrJHjfpR2-RfgoqSXjVOoejFphQx168-GA/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwbxBtzkwPaoodxFK22Vv2t8GE_aBvhhCWNvsGZt6kt9BMu3PB4R6bX610F8P2zpyaG1Q/exec';
+    let globalData = [];
 
-    // Carregar dados iniciais das listas
-    window.onload = async () => {
-        const response = await fetch(`${SCRIPT_URL}?action=getFormData`);
-        const result = await response.json();
+    async function init() {
+        const res = await fetch(`${SCRIPT_URL}?action=getFormData`);
+        const result = await res.json();
+        globalData = result.data;
+
+        // Povoar Clientes e Locais (Únicos)
+        fillSelect('selCliente', [...new Set(globalData.map(d => d.cliente))]);
+        fillSelect('selLocal', [...new Set(globalData.map(d => d.local))]);
+        fillSelect('selLer', globalData.map(d => d.ler));
+        fillSelect('selAcond', result.acond);
         
-        populateSelect('cliente', [...new Set(result.data.map(r => r[0]))]);
-        populateSelect('local', [...new Set(result.data.map(r => r[1]))]);
-        populateSelect('codLer', result.data.map(r => r[2]));
-        populateSelect('descricao', result.data.map(r => r[3]));
-        populateSelect('preco', result.data.map(r => r[4]));
-        populateSelect('acond', result.acond.map(r => r[0]));
-
-        // Sincronizar Descrição e Preço com o Cód LER
-        document.getElementById('codLer').addEventListener('change', (e) => {
-            const idx = e.target.selectedIndex;
-            document.getElementById('descricao').selectedIndex = idx;
-            document.getElementById('preco').selectedIndex = idx;
-        });
-    };
-
-    function populateSelect(id, items) {
-        const select = document.getElementById(id);
-        items.forEach(item => {
-            let opt = document.createElement('option');
-            opt.value = item;
-            opt.innerHTML = item;
-            select.appendChild(opt);
-        });
+        syncData();
     }
 
-    document.getElementById('wasteForm').onsubmit = async (e) => {
+    function fillSelect(id, list) {
+        const el = document.getElementById(id);
+        el.innerHTML = list.map(i => `<option value="${i}">${i}</option>`).join('');
+    }
+
+    function syncData() {
+        const selectedLer = document.getElementById('selLer').value;
+        const item = globalData.find(d => d.ler === selectedLer);
+        if(item) {
+            document.getElementById('inDesc').value = item.desc;
+            document.getElementById('inPerigo').value = item.perigo;
+            document.getElementById('inPreco').value = item.preco;
+            calcTotal();
+        }
+    }
+
+    function calcTotal() {
+        const qtd = document.getElementById('inQtd').value || 0;
+        const preco = document.getElementById('inPreco').value || 0;
+        const total = (parseFloat(qtd) * parseFloat(preco)).toFixed(2);
+        document.getElementById('displayTotal').innerText = total;
+    }
+
+    document.getElementById('mainForm').onsubmit = async (e) => {
         e.preventDefault();
-        const data = {
-            cliente: document.getElementById('cliente').value,
-            local: document.getElementById('local').value,
-            codLer: document.getElementById('codLer').value,
-            descricao: document.getElementById('descricao').value,
-            codPerigo: document.getElementById('codPerigo').value,
-            quantidade: document.getElementById('quantidade').value,
-            preco: document.getElementById('preco').value,
-            acondicionamento: document.getElementById('acond').value,
-            qtdTaras: document.getElementById('qtdTaras').value,
-            repor: document.getElementById('repor').value
+        const payload = {
+            cliente: document.getElementById('selCliente').value,
+            local: document.getElementById('selLocal').value,
+            codLer: document.getElementById('selLer').value,
+            descricao: document.getElementById('inDesc').value,
+            codPerigo: document.getElementById('inPerigo').value,
+            quantidade: document.getElementById('inQtd').value,
+            preco: document.getElementById('inPreco').value,
+            acondTipo: document.getElementById('selAcond').value,
+            qtdTaras: document.getElementById('inTaras').value,
+            repor: document.getElementById('selRepor').value
         };
 
-        await fetch(SCRIPT_URL, {
-            method: 'POST',
-            body: JSON.stringify(data)
-        });
-        alert('Pedido enviado com sucesso!');
-        e.target.reset();
+        const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+        if(res.ok) {
+            alert('Pedido registado com sucesso!');
+            e.target.reset();
+            calcTotal();
+        }
     };
 
     async function loadHistory() {
         const res = await fetch(`${SCRIPT_URL}?action=getHistory`);
-        const history = await res.json();
-        const body = document.getElementById('historyBody');
-        body.innerHTML = history.map(row => `
+        const data = await res.json();
+        const body = document.getElementById('histBody');
+        body.innerHTML = data.map(row => `
             <tr>
-                <td>${new Date().toLocaleDateString()}</td>
+                <td>${row[0]}</td>
                 <td>${row[2]}</td>
-                <td>${row[5]} Ton</td>
-                <td><span class="badge ${getStatusClass(row[7])}">${row[7]}</span></td>
-                <td>${row[8] || 'TBD'}</td>
+                <td>${row[5]}</td>
+                <td>${row[6]}€</td>
+                <td class="fw-bold text-success">${row[7] ? parseFloat(row[7]).toFixed(2) : '0.00'}€</td>
+                <td><span class="badge ${row[8] === 'Concluído' ? 'bg-success' : 'bg-warning'}">${row[8]}</span></td>
+                <td>${row[9] || 'Pendente'}</td>
             </tr>
         `).join('');
     }
 
-    function getStatusClass(status) {
-        if(status === 'Concluído') return 'bg-success';
-        if(status === 'Planeado') return 'bg-info';
-        return 'bg-warning text-dark';
-    }
+    init();
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
